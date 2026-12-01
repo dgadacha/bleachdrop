@@ -162,7 +162,7 @@ h2, .legal-titre, .drop-nom, .collection h3, .piece-infos h3 {
   color: var(--accent-doux);
 }
 
-h1 { margin: 6px 0 22px; font: 700 clamp(56px, 12vw, 128px)/.9 var(--titre); letter-spacing: -.06em; white-space: nowrap; }
+.hero h1 { margin: 6px 0 22px; font: 700 clamp(56px, 12vw, 128px)/.9 var(--titre); letter-spacing: -.06em; white-space: nowrap; }
 
 .signature {
   margin-bottom: 22px;

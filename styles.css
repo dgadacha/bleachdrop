@@ -84,8 +84,8 @@ h2, .legal-titre, .drop-nom, .collection h3, .piece-infos h3 {
   border-bottom: 1px solid rgba(255, 255, 255, .06);
 }
 
-.barre-nom { display: block; flex: none; }
-.barre-nom img { display: block; width: 128px; height: auto; }
+/* Le nom en texte, en attendant le logo définitif */
+.barre-nom { display: block; flex: none; font: 700 20px/1 var(--titre); letter-spacing: -.04em; text-decoration: none; }
 
 .barre nav { display: flex; gap: clamp(12px, 3vw, 32px); }
 
@@ -162,8 +162,7 @@ h2, .legal-titre, .drop-nom, .collection h3, .piece-infos h3 {
   color: var(--accent-doux);
 }
 
-h1 { margin: 10px 0 18px; line-height: 0; }
-h1 img { display: block; width: min(100%, 640px); height: auto; margin-left: -8px; }
+h1 { margin: 6px 0 22px; font: 700 clamp(56px, 12vw, 128px)/.9 var(--titre); letter-spacing: -.06em; white-space: nowrap; }
 
 .signature {
   margin-bottom: 22px;
@@ -505,7 +504,7 @@ h2 {
 }
 
 .pied-marque { display: flex; align-items: center; gap: 4px; }
-.pied-marque img { display: block; width: 120px; height: auto; }
+.pied-marque { font: 700 16px/1 var(--titre); letter-spacing: -.03em; text-transform: none; color: var(--creme); }
 .pied a { margin-right: 20px; text-underline-offset: 5px; text-decoration-color: var(--accent); }
 .pied a:last-child { margin-right: 0; }
 

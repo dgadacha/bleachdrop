@@ -51,7 +51,7 @@ code { font: 400 13px var(--texte); word-break: break-all; }
   padding: 12px max(var(--marge), calc((100vw - 1100px) / 2 + var(--marge)));
   border-bottom: 1px solid var(--trait);
 }
-.barre-nom img { display: block; width: 116px; height: auto; }
+.barre-nom { font: 700 18px/1 var(--titre); letter-spacing: -.04em; text-decoration: none; color: inherit; }
 .barre-titre { flex: 1; font: 500 15px/1.2 var(--texte); color: var(--accent-doux); }
 
 main { padding: 28px var(--marge) 80px; max-width: 1100px; margin: 0 auto; }
@@ -291,11 +291,8 @@ body.apercu-impression .planche-cartes { margin: 10mm auto; }
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 [data-fond="noir"] .carte-promo { background: #000; color: #fff; }
-.cp-tete { display: flex; justify-content: space-between; align-items: center; margin: -2mm 0 -1mm -1mm; }
-.cp-marque { display: block; line-height: 0; }
-.cp-marque img { display: block; width: 30mm; height: auto; }
-.cp-logo-noir, [data-fond="noir"] .cp-logo-blanc { display: none !important; }
-[data-fond="noir"] .cp-logo-noir { display: block !important; }
+.cp-tete { display: flex; justify-content: space-between; align-items: baseline; }
+.cp-marque { font: 700 13pt/1 "DM Sans", sans-serif; letter-spacing: -.035em; }
 .cp-type { font: 500 6pt/1 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
 .cp-reduc { display: flex; align-items: flex-end; gap: 3mm; }
 .cp-taux { font: 700 30pt/.8 "DM Sans", sans-serif; letter-spacing: -.055em; white-space: nowrap; }

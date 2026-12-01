@@ -529,6 +529,7 @@ h2 {
   .formulaire { grid-template-columns: 1fr; }
   /* Deux liens au plus : « Pièces » (ou « Collections » s'il y en a) et « Commander ». */
   .barre nav a[data-lien-collections]:not([hidden]) ~ a[href="#pieces"] { display: none; }
+  .barre nav a[data-lien-realisations] { display: none; }
   .hero { padding-bottom: 56px; }
   .defile { display: none; }
   .actions .bouton { flex: 1 1 100%; }

@@ -150,24 +150,10 @@ function poserGalerie() {
     return;
   }
   galerie.innerHTML = pieces.map((piece) => {
-    const i = REGLAGES.pieces.indexOf(piece); // le visuel provisoire ne change pas avec le filtre
     const collection = collectionDe(piece);
     const photos = piece.photos || [];
-    const nom = (photo) => echapper(`${piece.titre} — ${photo.legende || 'photo'}`);
-    let visuel;
-    if (!photos.length) {
-      visuel = visuelProvisoire(i);
-    } else if (photos.length === 1) {
-      visuel = baliseImage(photos[0], 'vue active', nom(photos[0]), true)
-        + (photos[0].legende ? `<span class="a-venir">${echapper(photos[0].legende)}</span>` : '');
-    } else {
-      // Plusieurs photos : une seule visible, des boutons pour passer de l'une à l'autre.
-      const debut = Math.max(0, photos.findIndex((photo) => photo.legende === REGLAGES.vueParDefaut));
-      visuel = photos.map((photo, n) => baliseImage(photo, `vue${n === debut ? ' active' : ''}`, nom(photo), true)).join('')
-        + `<div class="vues">${photos.map((photo, n) => `<button type="button" data-vue="${n}" aria-pressed="${n === debut}">${echapper(photo.legende || `Photo ${n + 1}`)}</button>`).join('')}</div>`;
-    }
     return `<article class="piece">
-      <div class="piece-visuel">${visuel}${photos.length ? '<span class="badge-unique">Pièce unique</span>' : ''}</div>
+      <div class="piece-visuel">${visuelPiece(piece)}${photos.length ? '<span class="badge-unique">Pièce unique</span>' : ''}</div>
       <div class="piece-infos">
         <div>${collection ? `<span class="piece-collection">${echapper(collection.nom)}</span>` : ''}<h3>${echapper(piece.titre)}</h3></div>
         <span class="piece-prix">${baliseprix(piece)}</span>
@@ -176,6 +162,42 @@ function poserGalerie() {
       <a class="piece-lien" href="#commande" data-piece="${echapper(piece.titre)}">Commander cette pièce</a>
     </article>`;
   }).join('');
+}
+
+// Les photos d'une pièce : une seule visible, des boutons pour passer de l'une à l'autre.
+function visuelPiece(piece) {
+  const i = REGLAGES.pieces.indexOf(piece); // le visuel provisoire ne change pas avec le filtre
+  const photos = piece.photos || [];
+  const nom = (photo) => echapper(`${piece.titre} — ${photo.legende || 'photo'}`);
+  let visuel;
+  if (!photos.length) {
+    visuel = visuelProvisoire(i);
+  } else if (photos.length === 1) {
+    visuel = baliseImage(photos[0], 'vue active', nom(photos[0]), true)
+      + (photos[0].legende ? `<span class="a-venir">${echapper(photos[0].legende)}</span>` : '');
+  } else {
+    // Plusieurs photos : une seule visible, des boutons pour passer de l'une à l'autre.
+    const debut = Math.max(0, photos.findIndex((photo) => photo.legende === REGLAGES.vueParDefaut));
+    visuel = photos.map((photo, n) => baliseImage(photo, `vue${n === debut ? ' active' : ''}`, nom(photo), true)).join('')
+      + `<div class="vues">${photos.map((photo, n) => `<button type="button" data-vue="${n}" aria-pressed="${n === debut}">${echapper(photo.legende || `Photo ${n + 1}`)}</button>`).join('')}</div>`;
+  }
+  return visuel;
+}
+
+// Réalisations : les pièces déjà faites, sans prix. La section n'apparaît que s'il y en a.
+function poserRealisations() {
+  const pieces = REGLAGES.pieces.filter((piece) => piece.realisation);
+  document.getElementById('realisations').hidden = !pieces.length;
+  document.querySelectorAll('[data-lien-realisations]').forEach((lien) => { lien.hidden = !pieces.length; });
+  numeroterSections();
+  const galerie = document.getElementById('galerie-realisations');
+  galerie.classList.toggle('photos-nb', REGLAGES.photosEnNoirEtBlanc);
+  galerie.innerHTML = pieces.map((piece) => `<article class="piece">
+      <div class="piece-visuel">${visuelPiece(piece)}</div>
+      <div class="piece-infos"><div><h3>${echapper(piece.titre)}</h3></div></div>
+      ${piece.note ? `<p class="piece-note">${echapper(piece.note)}</p>` : ''}
+      ${REGLAGES.surMesure ? `<a class="piece-lien" href="#commande" data-piece="${echapper(SUR_MESURE)}">Demander un motif sur mesure</a>` : ''}
+    </article>`).join('');
 }
 
 // Aucune pièce en vente : on le dit, et on propose le motif sur mesure s'il est ouvert.
@@ -190,7 +212,7 @@ function galerieVide() {
 // Les clics dans la galerie. Branché une seule fois : la galerie peut être
 // redessinée quand les articles arrivent de la base.
 function brancherGalerie() {
-  document.getElementById('galerie').addEventListener('click', (e) => {
+  const auClic = (e) => {
     const lien = e.target.closest('[data-piece]');
     if (lien) {
       document.getElementById('piece').value = lien.dataset.piece;
@@ -203,7 +225,8 @@ function brancherGalerie() {
       cadre.querySelectorAll('.vue').forEach((img, n) => img.classList.toggle('active', n === Number(bouton.dataset.vue)));
       cadre.querySelectorAll('[data-vue]').forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
     }
-  });
+  };
+  ['galerie', 'galerie-realisations'].forEach((id) => document.getElementById(id).addEventListener('click', auClic));
 }
 
 // ============================================================
@@ -256,6 +279,7 @@ async function chargerArticles() {
       note: a.note || '',
       prix: a.prix || '',
       collection: a.collection || '',
+      realisation: a.realisation === true,
       photos: (a.photos || []).filter((p) => p && (p.fichier || p.photoId)),
     }));
   } catch (erreur) {
@@ -526,6 +550,7 @@ const collectionDe = (piece) => (piece && piece.collection ? REGLAGES.collection
 // En vente : une pièce sans collection, ou dans une collection permanente ou en cours.
 // Une collection inconnue (masquée, supprimée, base muette) cache ses pièces.
 function enVente(piece) {
+  if (piece.realisation) return false; // déjà faite, montrée dans « Réalisations »
   if (!piece.collection) return true;
   const c = collectionDe(piece);
   return Boolean(c) && ['permanente', 'encours'].includes(etatCollection(c));
@@ -680,6 +705,7 @@ function poserPieces() {
   poserCollections();
   poserFiltres();
   poserGalerie();
+  poserRealisations();
   redessinerListes();
   poserPromo();
   chargerPhotos();

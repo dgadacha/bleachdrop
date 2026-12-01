@@ -464,8 +464,8 @@ function dessinerArticles() {
     <div class="article-infos">
       <strong>${echapper(a.titre)}</strong>
       <span class="discret">${echapper(a.note || '')}</span>
-      <span>${echapper(a.prix || 'Prix sur demande')}</span>
-      <span><span class="etiquette${a.visible ? ' forte' : ''}">${a.visible ? 'En ligne' : 'Masqué'}</span>${nomCollection(a.collection) ? ` <span class="etiquette nom-drop">${echapper(nomCollection(a.collection))}</span>` : ''} <span class="discret">${(a.photos || []).length} photo(s)</span></span>
+      <span>${a.realisation ? 'Pas en vente' : echapper(a.prix || 'Prix sur demande')}</span>
+      <span><span class="etiquette${a.visible ? ' forte' : ''}">${a.visible ? 'En ligne' : 'Masqué'}</span>${a.realisation ? ' <span class="etiquette">Réalisation</span>' : ''}${nomCollection(a.collection) ? ` <span class="etiquette nom-drop">${echapper(nomCollection(a.collection))}</span>` : ''} <span class="discret">${(a.photos || []).length} photo(s)</span></span>
     </div>
     <div class="article-actions">
       <button class="lien" data-action="modifier">Modifier</button>
@@ -571,6 +571,7 @@ function ouvrirArticle(article) {
   f.note.value = article ? article.note || '' : '';
   f.prix.value = article ? article.prix || '' : '';
   f.visible.checked = article ? Boolean(article.visible) : true;
+  f.realisation.checked = Boolean(article && article.realisation);
   f.collection.innerHTML = `<option value="">Aucune : toujours en vente</option>${collections.map((c) => `<option value="${echapper(c.id)}">${echapper(c.nom)}</option>`).join('')}`;
   f.collection.value = article && collections.some((c) => c.id === article.collection) ? article.collection : '';
   dessinerPhotosFiche();
@@ -649,6 +650,7 @@ $('formulaire-article').addEventListener('submit', async (e) => {
   const donnees = {
     titre: f.titre.value.trim(), note: f.note.value.trim(), prix: f.prix.value.trim(),
     visible: f.visible.checked,
+    realisation: f.realisation.checked,
     collection: f.collection.value,
     photos: fiche.photos.map((p) => (p.fichier ? { fichier: p.fichier, legende: p.legende || '' } : { photoId: p.photoId, legende: p.legende || '' })),
   };
@@ -1126,7 +1128,8 @@ $('formulaire-code').addEventListener('submit', async (e) => {
 
 // ---------- Cartes d'un code, à imprimer
 // 10 cartes au format carte de visite (85 × 55 mm) par feuille A4, collées
-// les unes aux autres : on coupe d'un bord à l'autre en suivant les repères des marges.
+// les unes aux autres : des pointillés marquent chaque coupe, et les repères des marges
+// les prolongent pour bien caler la règle.
 // Le logo : lettres noires sur fond blanc, contour blanc autour des lettres sur fond noir.
 const CARTE = { l: 85, h: 55, colonnes: 2, lignes: 5 };
 let codeCartes = null;
@@ -1211,7 +1214,12 @@ function imprimerCartes(c, phrase, fond) {
     const y = y0 + r * h;
     reperes.push(`left:${x0 - 14}mm;top:${y - 0.1}mm;width:10mm;height:.2mm`, `left:${x0 + L + 4}mm;top:${y - 0.1}mm;width:10mm;height:.2mm`);
   }
+  // Pointillés de découpe d'un bord à l'autre de la grille, entre les cartes et sur leur pourtour.
+  const pointilles = [];
+  for (let col = 0; col <= colonnes; col += 1) pointilles.push(`left:${x0 + col * l}mm;top:${y0}mm;height:${H}mm`);
+  for (let r = 0; r <= lignes; r += 1) pointilles.push(`left:${x0}mm;top:${y0 + r * h}mm;width:${L}mm`);
   $('impression').innerHTML = `<section class="planche-cartes" data-fond="${fond === 'noir' ? 'noir' : 'blanc'}">${cartes.join('')}`
+    + `${pointilles.map((style) => `<i class="ligne-coupe ${style.includes('height') ? 'verticale' : 'horizontale'}" style="${style}"></i>`).join('')}`
     + `${reperes.map((style) => `<i class="repere-coupe" style="${style}"></i>`).join('')}</section>`;
   $('impression').dataset.orientation = 'portrait';
   $('page-impression').textContent = '@page { size: A4 portrait; margin: 0; }';

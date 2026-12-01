@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261124a">
+  <link rel="stylesheet" href="styles.css?v=20261201a">
 </head>
 <body>
 
@@ -27,6 +27,7 @@
     <nav aria-label="Navigation principale">
       <a href="#collections" data-lien-collections hidden>Collections</a>
       <a href="#pieces">Pièces</a>
+      <a href="#realisations" data-lien-realisations hidden>Réalisations</a>
       <a href="#commande">Commander</a>
     </nav>
   </header>
@@ -67,6 +68,17 @@
       </header>
       <div class="filtres-pieces" id="filtres-pieces" role="toolbar" aria-label="Filtrer par collection" hidden></div>
       <div class="galerie" id="galerie"></div>
+    </section>
+
+    <!-- Réalisations : pièces déjà faites, plus en vente. Affichée seulement s'il y en a
+         (back-office, case « Réalisation » d'un article). -->
+    <section class="section" id="realisations" hidden>
+      <header class="section-tete">
+        <span class="numero">03</span>
+        <h2>Réalisations</h2>
+        <p>Des pièces déjà faites, qui ne sont plus en vente. Une idée vous plaît ? Demandez un motif sur mesure.</p>
+      </header>
+      <div class="galerie" id="galerie-realisations"></div>
     </section>
 
     <section class="section" id="commande">
@@ -158,6 +170,6 @@
     <span><a href="/mentions-legales.html">Mentions légales et confidentialité</a></span>
   </footer>
 
-  <script src="main.js?v=20261124a"></script>
+  <script src="main.js?v=20261201a"></script>
 </body>
 </html>

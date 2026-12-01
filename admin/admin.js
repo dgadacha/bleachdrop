@@ -1127,7 +1127,7 @@ $('formulaire-code').addEventListener('submit', async (e) => {
 // ---------- Cartes d'un code, à imprimer
 // 10 cartes au format carte de visite (85 × 55 mm) par feuille A4, collées
 // les unes aux autres : on coupe d'un bord à l'autre en suivant les repères des marges.
-// Le nom est écrit en texte, pas avec le logo dessiné (pas encore arrêté).
+// Le logo : lettres noires sur fond blanc, contour blanc autour des lettres sur fond noir.
 const CARTE = { l: 85, h: 55, colonnes: 2, lignes: 5 };
 let codeCartes = null;
 
@@ -1144,7 +1144,7 @@ function validiteCarte(c) {
 function carteCodePromo(c, phrase) {
   const taille = c.id.length <= 10 ? 15 : c.id.length <= 15 ? 12 : 9.5; // en points : un code de 20 caractères tient sur la carte
   return `<div class="carte-promo">
-    <div class="cp-tete"><span class="cp-marque">bleach drop</span><span class="cp-type">code promo</span></div>
+    <div class="cp-tete"><span class="cp-marque"><img class="cp-logo-blanc" src="/images/logo-carte-blanc.webp" alt="bleach drop"><img class="cp-logo-noir" src="/images/logo-carte-noir.webp" alt="bleach drop"></span><span class="cp-type">code promo</span></div>
     <div class="cp-reduc"><span class="cp-taux">−${echapper(c.reduction)} %</span><span class="cp-phrase">${echapper(phrase)}</span></div>
     <div class="cp-code"><span>avec le code</span><b style="font-size:${taille}pt">${echapper(c.id)}</b></div>
     <div class="cp-pied"><span>bleachdrop.com</span><span>${echapper(validiteCarte(c))}</span></div>
@@ -1222,5 +1222,7 @@ function imprimerCartes(c, phrase, fond) {
     window.removeEventListener('afterprint', finir);
   };
   window.addEventListener('afterprint', finir);
-  document.fonts.ready.then(() => window.print());
+  // Attendre les polices et les logos, sinon la feuille part sans eux.
+  const images = [...$('impression').querySelectorAll('img')].map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; })));
+  Promise.all([document.fonts.ready, ...images]).then(() => window.print());
 }

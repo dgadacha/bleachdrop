@@ -287,8 +287,11 @@ body.apercu-impression .planche-cartes { margin: 10mm auto; }
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 [data-fond="noir"] .carte-promo { background: #000; color: #fff; }
-.cp-tete { display: flex; justify-content: space-between; align-items: baseline; }
-.cp-marque { font: 700 12pt/1 "DM Sans", sans-serif; letter-spacing: -.035em; }
+.cp-tete { display: flex; justify-content: space-between; align-items: center; margin: -2mm 0 -1mm -1mm; }
+.cp-marque { display: block; line-height: 0; }
+.cp-marque img { display: block; width: 30mm; height: auto; }
+.cp-logo-noir, [data-fond="noir"] .cp-logo-blanc { display: none !important; }
+[data-fond="noir"] .cp-logo-noir { display: block !important; }
 .cp-type { font: 500 6pt/1 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
 .cp-reduc { display: flex; align-items: flex-end; gap: 3mm; }
 .cp-taux { font: 700 30pt/.8 "DM Sans", sans-serif; letter-spacing: -.055em; white-space: nowrap; }
